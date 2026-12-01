@@ -1,11 +1,16 @@
 require "rosegold-civmc"
 
-# Configure these for your farm before running.
-# START is the entry walkway cell beside the first row: the glass pane the bot
-# stands on, with y at the bot's feet (one above the pane). Rows run +x from it,
-# each SPACING blocks south (+z) of the last, and a second walkway joins the far
-# ends FAR_WALKWAY blocks east. Each trunk grows from dirt set into its row,
-# the first tree SPACING blocks east of START.
+# START is the walkway cell west of the first row, with y at the bot's feet
+# (one above the glass pane). Rows run east (+x), SPACING blocks apart to the
+# south (+z). The first tree grows from dirt SPACING blocks east of START.
+# Set FAR_WALKWAY to the distance east from START to the other end walkway.
+# Run after the trees grow. Later empty or ungrown cells go through the same
+# cut and replant cycle. Set TRUNK_HEIGHT to the tallest trunk; extra cuts on
+# shorter trees break leaves. Use straight trunks and clear fancy oak branches
+# and leaves hanging into the walkway at head height by hand.
+# When restarted, the bot picks up its own progress from where it stands.
+# Read the current CivMC rules and try this on a test server first:
+# https://github.com/RosegoldMC/civmc.cr/blob/main/guide/bot-legality.md
 START        = {0, 64, 0}
 ROWS         =  3
 TREES        =  5
@@ -31,17 +36,23 @@ bot = Rosegold::CivMC::Bot.new(ENV["SERVER_ADDRESS"]? || Rosegold::CivMC::DEFAUL
 begin
   bot.join_game
 
-  # Start anywhere on a walkway, including after a disconnect. The bot works in
-  # snake order and assumes everything before its position is already done.
   west, walk_y, start_z = START
   east = west + FAR_WALKWAY
   x, z = bot.x.floor.to_i, bot.z.floor.to_i
   on_end = x == west || x == east
-  row = (0...ROWS).find { |i| on_end ? start_z + i * SPACING >= z && i.even? == (x == west) : start_z + i * SPACING == z }
-  raise "not on a farm walkway at #{bot.x} #{bot.z}" unless on_end || (row && (west..east).includes?(x))
+  row = (0...ROWS).find { |i| start_z + i * SPACING >= z }
+  on_row = row && west < x && x < east && z == start_z + row * SPACING
+  unless row && bot.y.floor == walk_y && z >= start_z && (on_end || on_row)
+    raise "not on a farm walkway at #{bot.x} #{bot.y} #{bot.z}"
+  end
+  if on_end && row.even? != (x == west)
+    raise "off the snake path" unless z == start_z + row * SPACING
+    row += 1
+  end
 
   first = true
-  ((row || ROWS)...ROWS).each do |i|
+  unconfirmed = [] of Tuple(Int32, Int32)
+  (row...ROWS).each do |i|
     z = start_z + i * SPACING
     dir = i.even? ? 1 : -1
     face = dir > 0 ? BlockFace::West : BlockFace::East
@@ -67,11 +78,12 @@ begin
       bot.wait_tick
       cue = bot.place_until_used(Rosegold::Vec3i.new(tx, walk_y - 1, z), BlockFace::Top)
       raise "planting at #{tx} #{z} ended with #{cue}" unless cue.used? || cue.unconfirmed?
+      unconfirmed << {tx, z} if cue.unconfirmed?
       first = false
     end
     x = dir > 0 ? east : west
   end
-  puts "Tree farm done"
+  puts unconfirmed.empty? ? "Tree farm done" : "Tree farm done; check saplings at #{unconfirmed.join(", ")}"
 ensure
   bot.stop_digging
   bot.disconnect("Example complete")

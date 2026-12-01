@@ -27,7 +27,9 @@ The XP example consumes carried items. Set `XP_ITEM` to an item supported by you
 XP_ITEM="$CARRIED_XP_ITEM" TARGET_LEVEL="$DESIRED_LEVEL" crystal run examples/xp.cr
 ```
 
-The tree farm example cuts and replants an oak farm laid out as rows of trees along glass-pane walkways, joined by a walkway at each end. Edit the constants at the top of [`examples/tree_farm.cr`](examples/tree_farm.cr) to match your farm first: the start cell, row and tree counts, spacing, trunk height and item names. Carry an axe and saplings, stand on a walkway and run:
+The [tree farm example](examples/tree_farm.cr) cuts and replants straight oaks in rows along glass-pane walkways, with a walkway joining the rows at each end. Edit the start cell, row and tree counts, spacing, `FAR_WALKWAY`, `TRUNK_HEIGHT`, and item names to match your farm. Set `TRUNK_HEIGHT` to the tallest trunk (extra upward cuts on shorter trees break leaves). Clear fancy oak branches and leaves hanging into the walkway at head height by hand.
+
+Read the current CivMC rules (see the [bot legality guide](https://github.com/RosegoldMC/civmc.cr/blob/main/guide/bot-legality.md)) and try this on a test server first. Run once the trees have grown (later empty spots or ungrown saplings still go through the cut and replant cycle). Carry an axe and saplings, stand at `START` and run:
 
 ```sh
 crystal run examples/tree_farm.cr
@@ -35,7 +37,7 @@ crystal run examples/tree_farm.cr
 
 ![The tree farm bot cutting and replanting oaks, seen in Rosegold Viewer](docs/tree-farm.gif)
 
-It can start anywhere on the walkways, including after a disconnect, and assumes every tree before it in its snake order is already done. On the first tree after a start it checks whether the bottom log is still there by trying to step into the trunk, then cuts it only if the step fails. The bot can't see blocks, so check your farm matches the constants before a long run.
+If you restart after a disconnect, the bot picks up its own progress from where it stands. At the first tree it tries to step into the trunk before cutting the bottom log, so it won't aim at that log if it's already gone. Check any sapling locations it lists at the end.
 
 The elevator and XP helpers have finite timeouts and release their inputs. Their behavior still needs validation against your test server's plugins.
 
