@@ -10,4 +10,4 @@ targets:
 dependencies:
   rosegold-civmc:
     github: RosegoldMC/civmc.cr
-    version: ~> 0.2.0
+    commit: 29990c993248136acf2255e07eef9021d90eb008

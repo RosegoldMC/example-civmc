@@ -27,7 +27,17 @@ The XP example consumes carried items. Set `XP_ITEM` to an item supported by you
 XP_ITEM="$CARRIED_XP_ITEM" TARGET_LEVEL="$DESIRED_LEVEL" crystal run examples/xp.cr
 ```
 
-Both helpers have finite timeouts and release their inputs. Their behavior still needs validation against your test server's plugins.
+The tree farm example cuts and replants an oak farm laid out as rows of trees along glass-pane walkways, joined by a walkway at each end. Edit the constants at the top of [`examples/tree_farm.cr`](examples/tree_farm.cr) to match your farm first: the start cell, row and tree counts, spacing, trunk height and item names. Carry an axe and saplings, stand on a walkway and run:
+
+```sh
+crystal run examples/tree_farm.cr
+```
+
+![The tree farm bot cutting and replanting oaks, seen in Rosegold Viewer](docs/tree-farm.gif)
+
+It can start anywhere on the walkways, including after a disconnect, and assumes every tree before it in its snake order is already done. On the first tree after a start it checks whether the bottom log is still there by trying to step into the trunk, then cuts it only if the step fails. The bot can't see blocks, so check your farm matches the constants before a long run.
+
+The elevator and XP helpers have finite timeouts and release their inputs. Their behavior still needs validation against your test server's plugins.
 
 Give a helper exclusive control of movement, look, and item use while it runs. Event handlers must spawn work that waits for ticks.
 

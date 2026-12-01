@@ -19,3 +19,4 @@ jobs:
       - run: shards build
       - run: crystal build --no-codegen examples/elevator.cr
       - run: crystal build --no-codegen examples/xp.cr
+      - run: crystal build --no-codegen examples/tree_farm.cr
